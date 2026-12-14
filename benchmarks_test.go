@@ -1763,6 +1763,20 @@ func TestStringListBenchmarkRunsResponse(t *testing.T) {
 }
 
 func TestEnumBenchmarkRunRequestReasoningEffort(t *testing.T) {
+	t.Run("NewFromString_none", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewBenchmarkRunRequestReasoningEffortFromString("none")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, BenchmarkRunRequestReasoningEffort("none"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_minimal", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewBenchmarkRunRequestReasoningEffortFromString("minimal")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, BenchmarkRunRequestReasoningEffort("minimal"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_low", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewBenchmarkRunRequestReasoningEffortFromString("low")
@@ -1784,13 +1798,27 @@ func TestEnumBenchmarkRunRequestReasoningEffort(t *testing.T) {
 		assert.Equal(t, BenchmarkRunRequestReasoningEffort("high"), val, "enum value should match expected wire value")
 	})
 
+	t.Run("NewFromString_xhigh", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewBenchmarkRunRequestReasoningEffortFromString("xhigh")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, BenchmarkRunRequestReasoningEffort("xhigh"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_max", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewBenchmarkRunRequestReasoningEffortFromString("max")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, BenchmarkRunRequestReasoningEffort("max"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
 		_, err := NewBenchmarkRunRequestReasoningEffortFromString("invalid_value_that_does_not_exist")
 		assert.Error(t, err)
 	})
 
 	t.Run("Ptr", func(t *testing.T) {
-		val, err := NewBenchmarkRunRequestReasoningEffortFromString("low")
+		val, err := NewBenchmarkRunRequestReasoningEffortFromString("none")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)

@@ -1766,6 +1766,20 @@ func TestStringListEvaluationsResponse(t *testing.T) {
 }
 
 func TestEnumEvaluatorRequestReasoningEffort(t *testing.T) {
+	t.Run("NewFromString_none", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewEvaluatorRequestReasoningEffortFromString("none")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, EvaluatorRequestReasoningEffort("none"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_minimal", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewEvaluatorRequestReasoningEffortFromString("minimal")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, EvaluatorRequestReasoningEffort("minimal"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_low", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewEvaluatorRequestReasoningEffortFromString("low")
@@ -1787,13 +1801,27 @@ func TestEnumEvaluatorRequestReasoningEffort(t *testing.T) {
 		assert.Equal(t, EvaluatorRequestReasoningEffort("high"), val, "enum value should match expected wire value")
 	})
 
+	t.Run("NewFromString_xhigh", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewEvaluatorRequestReasoningEffortFromString("xhigh")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, EvaluatorRequestReasoningEffort("xhigh"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_max", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewEvaluatorRequestReasoningEffortFromString("max")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, EvaluatorRequestReasoningEffort("max"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
 		_, err := NewEvaluatorRequestReasoningEffortFromString("invalid_value_that_does_not_exist")
 		assert.Error(t, err)
 	})
 
 	t.Run("Ptr", func(t *testing.T) {
-		val, err := NewEvaluatorRequestReasoningEffortFromString("low")
+		val, err := NewEvaluatorRequestReasoningEffortFromString("none")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)

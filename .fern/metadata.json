@@ -1,5 +1,5 @@
 {
-  "cliVersion": "5.72.1",
+  "cliVersion": "5.249.0",
   "generatorName": "fernapi/fern-go-sdk",
   "generatorVersion": "1.54.0",
   "generatorConfig": {
@@ -8,9 +8,9 @@
       "path": "github.com/apologist-project/apg-sdk-go"
     }
   },
-  "originGitCommit": "aa8fb4b4d05d7116588d03dfe64ebe361e8ba59b",
+  "originGitCommit": "0b7d3a8c87f402d55ae83d9bb8921ef470bef9aa",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
   "ciProvider": "github",
-  "sdkVersion": "v1.3.1"
+  "sdkVersion": "v1.4.3"
 }

@@ -1,6 +1,6 @@
 # ApologistAi Go Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2Fapologist-project%2Fapg-sdk-go)
+[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=ApologistAi%2FGo)
 
 The ApologistAi Go library provides convenient access to the ApologistAi APIs from Go.
 
@@ -20,7 +20,7 @@ The ApologistAi Go library provides convenient access to the ApologistAi APIs fr
 
 ## Reference
 
-A full reference for this library is available [here](https://github.com/apologist-project/apg-sdk-go/blob/HEAD/./reference.md).
+A full reference for this library is available [here](./reference.md).
 
 ## Usage
 
