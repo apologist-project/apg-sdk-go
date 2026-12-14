@@ -81,9 +81,9 @@ type CtaMatchRequest struct {
 	Conversation *string `json:"conversation,omitempty" url:"-"`
 	Client       *string `json:"client,omitempty" url:"-"`
 	Device       *string `json:"device,omitempty" url:"-"`
-	// ISO language code, or `auto` to detect from the prompt.
-	Language *string `json:"language,omitempty" url:"-"`
-	Limit    *int    `json:"limit,omitempty" url:"-"`
+	// Language code, `auto` to detect from the prompt, or a language id. A numeric string is a code.
+	Language *CtaMatchRequestLanguage `json:"language,omitempty" url:"-"`
+	Limit    *int                     `json:"limit,omitempty" url:"-"`
 	// Chat messages in OpenAI format.
 	Messages []*ChatMessage `json:"messages,omitempty" url:"-"`
 	Session  *string        `json:"session,omitempty" url:"-"`
@@ -125,7 +125,7 @@ func (c *CtaMatchRequest) SetDevice(device *string) {
 
 // SetLanguage sets the Language field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CtaMatchRequest) SetLanguage(language *string) {
+func (c *CtaMatchRequest) SetLanguage(language *CtaMatchRequestLanguage) {
 	c.Language = language
 	c.require(ctaMatchRequestFieldLanguage)
 }
@@ -184,6 +184,69 @@ func (c *CtaMatchRequest) MarshalJSON() ([]byte, error) {
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
 	return json.Marshal(explicitMarshaler)
+}
+
+// Language code, `auto` to detect from the prompt, or a language id. A numeric string is a code.
+type CtaMatchRequestLanguage struct {
+	String  string
+	Integer int
+
+	typ string
+}
+
+func (c *CtaMatchRequestLanguage) GetString() string {
+	if c == nil {
+		return ""
+	}
+	return c.String
+}
+
+func (c *CtaMatchRequestLanguage) GetInteger() int {
+	if c == nil {
+		return 0
+	}
+	return c.Integer
+}
+
+func (c *CtaMatchRequestLanguage) UnmarshalJSON(data []byte) error {
+	var valueString string
+	if err := json.Unmarshal(data, &valueString); err == nil {
+		c.typ = "String"
+		c.String = valueString
+		return nil
+	}
+	var valueInteger int
+	if err := json.Unmarshal(data, &valueInteger); err == nil {
+		c.typ = "Integer"
+		c.Integer = valueInteger
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, c)
+}
+
+func (c CtaMatchRequestLanguage) MarshalJSON() ([]byte, error) {
+	if c.typ == "String" || c.String != "" {
+		return json.Marshal(c.String)
+	}
+	if c.typ == "Integer" || c.Integer != 0 {
+		return json.Marshal(c.Integer)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", c)
+}
+
+type CtaMatchRequestLanguageVisitor interface {
+	VisitString(string) error
+	VisitInteger(int) error
+}
+
+func (c *CtaMatchRequestLanguage) Accept(visitor CtaMatchRequestLanguageVisitor) error {
+	if c.typ == "String" || c.String != "" {
+		return visitor.VisitString(c.String)
+	}
+	if c.typ == "Integer" || c.Integer != 0 {
+		return visitor.VisitInteger(c.Integer)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", c)
 }
 
 var (

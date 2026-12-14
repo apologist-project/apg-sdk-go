@@ -151,6 +151,69 @@ func (c *Client) ReceiveChatwootWebhook(
 	return nil
 }
 
+// Returns the status of the Manychat channel. Used as a lightweight health/verification endpoint.
+//
+// Example:
+//
+//	request := &apgsdkgo.GetManychatChannelStatusRequest{
+//	    ID: "id",
+//	}
+//	client.Channels.GetManychatChannelStatus(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) GetManychatChannelStatus(
+	ctx context.Context,
+	request *apgsdkgo.GetManychatChannelStatusRequest,
+	opts ...option.RequestOption,
+) (*apgsdkgo.GetManychatChannelStatusResponse, error) {
+	response, err := c.WithRawResponse.GetManychatChannelStatus(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Receives a Manychat External Request for the channel. Manychat owns the contact on Instagram, Messenger, WhatsApp, or Telegram. This Agent replies with Manychat sendContent. Requests are verified with `X-Manychat-Webhook-Secret` when a webhook secret is configured. Otherwise the webhook URL must include an `api_key`. The route acknowledges immediately and processes the message asynchronously. Empty text is ignored.
+//
+// Example:
+//
+//	request := &apgsdkgo.ManychatWebhookPayload{
+//	    ChannelID: "91",
+//	    ManychatWebhookSecret: apgsdkgo.String(
+//	        "manychat-webhook-secret",
+//	    ),
+//	    SubscriberID: &apgsdkgo.ManychatWebhookPayloadSubscriberID{
+//	        Integer: 123456789,
+//	    },
+//	    LastInputText: apgsdkgo.String(
+//	        "Hello from Manychat",
+//	    ),
+//	}
+//	client.Channels.ReceiveManychatWebhook(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ReceiveManychatWebhook(
+	ctx context.Context,
+	request *apgsdkgo.ManychatWebhookPayload,
+	opts ...option.RequestOption,
+) error {
+	_, err := c.WithRawResponse.ReceiveManychatWebhook(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
 // Returns the status of the Discord channel. Used as a lightweight health/verification endpoint.
 //
 // Example:
