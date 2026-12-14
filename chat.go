@@ -46,29 +46,30 @@ var (
 	chatCompletionRequestFieldTopLogprobs         = big.NewInt(1 << 7)
 	chatCompletionRequestFieldMaxCompletionTokens = big.NewInt(1 << 8)
 	chatCompletionRequestFieldMaxTokens           = big.NewInt(1 << 9)
-	chatCompletionRequestFieldMessages            = big.NewInt(1 << 10)
-	chatCompletionRequestFieldMetadata            = big.NewInt(1 << 11)
-	chatCompletionRequestFieldModalities          = big.NewInt(1 << 12)
-	chatCompletionRequestFieldModel               = big.NewInt(1 << 13)
-	chatCompletionRequestFieldN                   = big.NewInt(1 << 14)
-	chatCompletionRequestFieldParallelToolCalls   = big.NewInt(1 << 15)
-	chatCompletionRequestFieldPrediction          = big.NewInt(1 << 16)
-	chatCompletionRequestFieldPresencePenalty     = big.NewInt(1 << 17)
-	chatCompletionRequestFieldPrompt              = big.NewInt(1 << 18)
-	chatCompletionRequestFieldReasoningEffort     = big.NewInt(1 << 19)
-	chatCompletionRequestFieldVerbosity           = big.NewInt(1 << 20)
-	chatCompletionRequestFieldResponseFormat      = big.NewInt(1 << 21)
-	chatCompletionRequestFieldSeed                = big.NewInt(1 << 22)
-	chatCompletionRequestFieldServiceTier         = big.NewInt(1 << 23)
-	chatCompletionRequestFieldStop                = big.NewInt(1 << 24)
-	chatCompletionRequestFieldStore               = big.NewInt(1 << 25)
-	chatCompletionRequestFieldStream              = big.NewInt(1 << 26)
-	chatCompletionRequestFieldStreamOptions       = big.NewInt(1 << 27)
-	chatCompletionRequestFieldTemperature         = big.NewInt(1 << 28)
-	chatCompletionRequestFieldTopP                = big.NewInt(1 << 29)
-	chatCompletionRequestFieldTools               = big.NewInt(1 << 30)
-	chatCompletionRequestFieldToolChoice          = big.NewInt(1 << 31)
-	chatCompletionRequestFieldUser                = big.NewInt(1 << 32)
+	chatCompletionRequestFieldNumSources          = big.NewInt(1 << 10)
+	chatCompletionRequestFieldMessages            = big.NewInt(1 << 11)
+	chatCompletionRequestFieldMetadata            = big.NewInt(1 << 12)
+	chatCompletionRequestFieldModalities          = big.NewInt(1 << 13)
+	chatCompletionRequestFieldModel               = big.NewInt(1 << 14)
+	chatCompletionRequestFieldN                   = big.NewInt(1 << 15)
+	chatCompletionRequestFieldParallelToolCalls   = big.NewInt(1 << 16)
+	chatCompletionRequestFieldPrediction          = big.NewInt(1 << 17)
+	chatCompletionRequestFieldPresencePenalty     = big.NewInt(1 << 18)
+	chatCompletionRequestFieldPrompt              = big.NewInt(1 << 19)
+	chatCompletionRequestFieldReasoningEffort     = big.NewInt(1 << 20)
+	chatCompletionRequestFieldVerbosity           = big.NewInt(1 << 21)
+	chatCompletionRequestFieldResponseFormat      = big.NewInt(1 << 22)
+	chatCompletionRequestFieldSeed                = big.NewInt(1 << 23)
+	chatCompletionRequestFieldServiceTier         = big.NewInt(1 << 24)
+	chatCompletionRequestFieldStop                = big.NewInt(1 << 25)
+	chatCompletionRequestFieldStore               = big.NewInt(1 << 26)
+	chatCompletionRequestFieldStream              = big.NewInt(1 << 27)
+	chatCompletionRequestFieldStreamOptions       = big.NewInt(1 << 28)
+	chatCompletionRequestFieldTemperature         = big.NewInt(1 << 29)
+	chatCompletionRequestFieldTopP                = big.NewInt(1 << 30)
+	chatCompletionRequestFieldTools               = big.NewInt(1 << 31)
+	chatCompletionRequestFieldToolChoice          = big.NewInt(1 << 32)
+	chatCompletionRequestFieldUser                = big.NewInt(1 << 33)
 )
 
 type ChatCompletionRequest struct {
@@ -86,6 +87,8 @@ type ChatCompletionRequest struct {
 	// Output-token cap for this request. An API key may set this above the agent's Max Output Tokens. The value cannot exceed the model's maximum. Requests without an API key keep the agent's Max Output Tokens.
 	MaxCompletionTokens *int `json:"max_completion_tokens,omitempty" url:"-"`
 	MaxTokens           *int `json:"max_tokens,omitempty" url:"-"`
+	// Retrieval-source cap for this request. Replaces the responder's Max Sources. 0 includes no sources, including sources carried forward from earlier turns. Omit this field to keep the responder setting.
+	NumSources *int `json:"num_sources,omitempty" url:"-"`
 	// Chat messages in OpenAI format. Required when `prompt` is omitted.
 	Messages          []*ChatMessage                 `json:"messages,omitempty" url:"-"`
 	Metadata          *ChatCompletionRequestMetadata `json:"metadata,omitempty" url:"-"`
@@ -192,6 +195,13 @@ func (c *ChatCompletionRequest) SetMaxCompletionTokens(maxCompletionTokens *int)
 func (c *ChatCompletionRequest) SetMaxTokens(maxTokens *int) {
 	c.MaxTokens = maxTokens
 	c.require(chatCompletionRequestFieldMaxTokens)
+}
+
+// SetNumSources sets the NumSources field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChatCompletionRequest) SetNumSources(numSources *int) {
+	c.NumSources = numSources
+	c.require(chatCompletionRequestFieldNumSources)
 }
 
 // SetMessages sets the Messages field and marks it as non-optional;
@@ -614,12 +624,13 @@ type ListChatCompletionsRequest struct {
 	DeviceID       *string `json:"-" url:"device_id,omitempty"`
 	Flagged        *string `json:"-" url:"flagged,omitempty"`
 	Favorited      *string `json:"-" url:"favorited,omitempty"`
-	Language       *string `json:"-" url:"language,omitempty"`
-	Liked          *string `json:"-" url:"liked,omitempty"`
-	SessionID      *string `json:"-" url:"session_id,omitempty"`
-	UserID         *string `json:"-" url:"user_id,omitempty"`
-	MinTimestamp   *string `json:"-" url:"min_timestamp,omitempty"`
-	MaxTimestamp   *string `json:"-" url:"max_timestamp,omitempty"`
+	// A 2-letter code, a 3-letter code, or a locale. Matched as the stored tag.
+	Language     *string `json:"-" url:"language,omitempty"`
+	Liked        *string `json:"-" url:"liked,omitempty"`
+	SessionID    *string `json:"-" url:"session_id,omitempty"`
+	UserID       *string `json:"-" url:"user_id,omitempty"`
+	MinTimestamp *string `json:"-" url:"min_timestamp,omitempty"`
+	MaxTimestamp *string `json:"-" url:"max_timestamp,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1622,24 +1633,27 @@ var (
 	chatCompletionRequestMetadataFieldDevice       = big.NewInt(1 << 7)
 	chatCompletionRequestMetadataFieldReferralCode = big.NewInt(1 << 8)
 	chatCompletionRequestMetadataFieldSharedPrompt = big.NewInt(1 << 9)
-	chatCompletionRequestMetadataFieldTranslation  = big.NewInt(1 << 10)
-	chatCompletionRequestMetadataFieldVariables    = big.NewInt(1 << 11)
+	chatCompletionRequestMetadataFieldResponderID  = big.NewInt(1 << 10)
+	chatCompletionRequestMetadataFieldTranslation  = big.NewInt(1 << 11)
+	chatCompletionRequestMetadataFieldVariables    = big.NewInt(1 << 12)
 )
 
 type ChatCompletionRequestMetadata struct {
 	Anonymous    *bool   `json:"anonymous,omitempty" url:"anonymous,omitempty"`
 	Conversation *string `json:"conversation,omitempty" url:"conversation,omitempty"`
-	// ISO language code for this turn, or `auto` to detect from the prompt.
-	Language    *string `json:"language,omitempty" url:"language,omitempty"`
-	MaxMemories *int    `json:"max_memories,omitempty" url:"max_memories,omitempty"`
-	ParentURL   *string `json:"parent_url,omitempty" url:"parent_url,omitempty"`
-	ParentHost  *string `json:"parent_host,omitempty" url:"parent_host,omitempty"`
-	Session     *string `json:"session,omitempty" url:"session,omitempty"`
-	Device      *string `json:"device,omitempty" url:"device,omitempty"`
+	// A 2-letter code, a 3-letter code, a locale, `auto`, or a language id. A numeric string is a code. The response language is the 3-letter code.
+	Language    *ChatCompletionRequestMetadataLanguage `json:"language,omitempty" url:"language,omitempty"`
+	MaxMemories *int                                   `json:"max_memories,omitempty" url:"max_memories,omitempty"`
+	ParentURL   *string                                `json:"parent_url,omitempty" url:"parent_url,omitempty"`
+	ParentHost  *string                                `json:"parent_host,omitempty" url:"parent_host,omitempty"`
+	Session     *string                                `json:"session,omitempty" url:"session,omitempty"`
+	Device      *string                                `json:"device,omitempty" url:"device,omitempty"`
 	// Acquisition / campaign referral code stored on the user first-write-wins. Empty values are ignored; an existing user referral_code is never overwritten. The Agent UI maps ?ref=, then ?referral_code=, then ?utm_campaign= into this field.
 	ReferralCode *string `json:"referral_code,omitempty" url:"referral_code,omitempty"`
 	SharedPrompt *int    `json:"shared_prompt,omitempty" url:"shared_prompt,omitempty"`
-	Translation  *string `json:"translation,omitempty" url:"translation,omitempty"`
+	// Optional visitor-selected responder. Null and omitted values leave routing unchanged. Any other value is used only when that responder has an active, user-selectable routing rule on this agent. Otherwise the request is rejected with "The supplied metadata.responder_id is invalid."
+	ResponderID *int    `json:"responder_id,omitempty" url:"responder_id,omitempty"`
+	Translation *string `json:"translation,omitempty" url:"translation,omitempty"`
 	// String key/value pairs substituted into `{key}` placeholders in the assembled system prompt. Never persisted; omitted from response metadata. Reserved system keys (language, bible, translation, passages, date/geo tokens) cannot be overridden.
 	Variables map[string]*string `json:"variables,omitempty" url:"variables,omitempty"`
 
@@ -1664,7 +1678,7 @@ func (c *ChatCompletionRequestMetadata) GetConversation() *string {
 	return c.Conversation
 }
 
-func (c *ChatCompletionRequestMetadata) GetLanguage() *string {
+func (c *ChatCompletionRequestMetadata) GetLanguage() *ChatCompletionRequestMetadataLanguage {
 	if c == nil {
 		return nil
 	}
@@ -1720,6 +1734,13 @@ func (c *ChatCompletionRequestMetadata) GetSharedPrompt() *int {
 	return c.SharedPrompt
 }
 
+func (c *ChatCompletionRequestMetadata) GetResponderID() *int {
+	if c == nil {
+		return nil
+	}
+	return c.ResponderID
+}
+
 func (c *ChatCompletionRequestMetadata) GetTranslation() *string {
 	if c == nil {
 		return nil
@@ -1764,7 +1785,7 @@ func (c *ChatCompletionRequestMetadata) SetConversation(conversation *string) {
 
 // SetLanguage sets the Language field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ChatCompletionRequestMetadata) SetLanguage(language *string) {
+func (c *ChatCompletionRequestMetadata) SetLanguage(language *ChatCompletionRequestMetadataLanguage) {
 	c.Language = language
 	c.require(chatCompletionRequestMetadataFieldLanguage)
 }
@@ -1816,6 +1837,13 @@ func (c *ChatCompletionRequestMetadata) SetReferralCode(referralCode *string) {
 func (c *ChatCompletionRequestMetadata) SetSharedPrompt(sharedPrompt *int) {
 	c.SharedPrompt = sharedPrompt
 	c.require(chatCompletionRequestMetadataFieldSharedPrompt)
+}
+
+// SetResponderID sets the ResponderID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChatCompletionRequestMetadata) SetResponderID(responderID *int) {
+	c.ResponderID = responderID
+	c.require(chatCompletionRequestMetadataFieldResponderID)
 }
 
 // SetTranslation sets the Translation field and marks it as non-optional;
@@ -1874,22 +1902,97 @@ func (c *ChatCompletionRequestMetadata) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+// A 2-letter code, a 3-letter code, a locale, `auto`, or a language id. A numeric string is a code. The response language is the 3-letter code.
+type ChatCompletionRequestMetadataLanguage struct {
+	String  string
+	Integer int
+
+	typ string
+}
+
+func (c *ChatCompletionRequestMetadataLanguage) GetString() string {
+	if c == nil {
+		return ""
+	}
+	return c.String
+}
+
+func (c *ChatCompletionRequestMetadataLanguage) GetInteger() int {
+	if c == nil {
+		return 0
+	}
+	return c.Integer
+}
+
+func (c *ChatCompletionRequestMetadataLanguage) UnmarshalJSON(data []byte) error {
+	var valueString string
+	if err := json.Unmarshal(data, &valueString); err == nil {
+		c.typ = "String"
+		c.String = valueString
+		return nil
+	}
+	var valueInteger int
+	if err := json.Unmarshal(data, &valueInteger); err == nil {
+		c.typ = "Integer"
+		c.Integer = valueInteger
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, c)
+}
+
+func (c ChatCompletionRequestMetadataLanguage) MarshalJSON() ([]byte, error) {
+	if c.typ == "String" || c.String != "" {
+		return json.Marshal(c.String)
+	}
+	if c.typ == "Integer" || c.Integer != 0 {
+		return json.Marshal(c.Integer)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", c)
+}
+
+type ChatCompletionRequestMetadataLanguageVisitor interface {
+	VisitString(string) error
+	VisitInteger(int) error
+}
+
+func (c *ChatCompletionRequestMetadataLanguage) Accept(visitor ChatCompletionRequestMetadataLanguageVisitor) error {
+	if c.typ == "String" || c.String != "" {
+		return visitor.VisitString(c.String)
+	}
+	if c.typ == "Integer" || c.Integer != 0 {
+		return visitor.VisitInteger(c.Integer)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", c)
+}
+
 type ChatCompletionRequestReasoningEffort string
 
 const (
-	ChatCompletionRequestReasoningEffortLow    ChatCompletionRequestReasoningEffort = "low"
-	ChatCompletionRequestReasoningEffortMedium ChatCompletionRequestReasoningEffort = "medium"
-	ChatCompletionRequestReasoningEffortHigh   ChatCompletionRequestReasoningEffort = "high"
+	ChatCompletionRequestReasoningEffortNone    ChatCompletionRequestReasoningEffort = "none"
+	ChatCompletionRequestReasoningEffortMinimal ChatCompletionRequestReasoningEffort = "minimal"
+	ChatCompletionRequestReasoningEffortLow     ChatCompletionRequestReasoningEffort = "low"
+	ChatCompletionRequestReasoningEffortMedium  ChatCompletionRequestReasoningEffort = "medium"
+	ChatCompletionRequestReasoningEffortHigh    ChatCompletionRequestReasoningEffort = "high"
+	ChatCompletionRequestReasoningEffortXhigh   ChatCompletionRequestReasoningEffort = "xhigh"
+	ChatCompletionRequestReasoningEffortMax     ChatCompletionRequestReasoningEffort = "max"
 )
 
 func NewChatCompletionRequestReasoningEffortFromString(s string) (ChatCompletionRequestReasoningEffort, error) {
 	switch s {
+	case "none":
+		return ChatCompletionRequestReasoningEffortNone, nil
+	case "minimal":
+		return ChatCompletionRequestReasoningEffortMinimal, nil
 	case "low":
 		return ChatCompletionRequestReasoningEffortLow, nil
 	case "medium":
 		return ChatCompletionRequestReasoningEffortMedium, nil
 	case "high":
 		return ChatCompletionRequestReasoningEffortHigh, nil
+	case "xhigh":
+		return ChatCompletionRequestReasoningEffortXhigh, nil
+	case "max":
+		return ChatCompletionRequestReasoningEffortMax, nil
 	}
 	var t ChatCompletionRequestReasoningEffort
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

@@ -114,6 +114,32 @@ func (g *GetLineChannelStatusRequest) SetID(id string) {
 }
 
 var (
+	getManychatChannelStatusRequestFieldID = big.NewInt(1 << 0)
+)
+
+type GetManychatChannelStatusRequest struct {
+	// The channel id
+	ID string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetManychatChannelStatusRequest) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetManychatChannelStatusRequest) SetID(id string) {
+	g.ID = id
+	g.require(getManychatChannelStatusRequestFieldID)
+}
+
+var (
 	chatwootWebhookPayloadFieldChatwootSignature = big.NewInt(1 << 0)
 	chatwootWebhookPayloadFieldChatwootTimestamp = big.NewInt(1 << 1)
 	chatwootWebhookPayloadFieldChannelID         = big.NewInt(1 << 2)
@@ -427,6 +453,83 @@ func (r *ReceiveLineWebhookRequest) UnmarshalJSON(data []byte) error {
 
 func (r *ReceiveLineWebhookRequest) MarshalJSON() ([]byte, error) {
 	return json.Marshal(r.Body)
+}
+
+var (
+	manychatWebhookPayloadFieldManychatWebhookSecret = big.NewInt(1 << 0)
+	manychatWebhookPayloadFieldChannelID             = big.NewInt(1 << 1)
+	manychatWebhookPayloadFieldSubscriberID          = big.NewInt(1 << 2)
+	manychatWebhookPayloadFieldLastInputText         = big.NewInt(1 << 3)
+)
+
+type ManychatWebhookPayload struct {
+	// Shared secret from the channel's Webhook Secret field. Required whenever that field is set, including when the URL already has an api_key.
+	ManychatWebhookSecret *string `json:"-" url:"-"`
+	// The channel id
+	ChannelID string `json:"-" url:"-"`
+	// Manychat subscriber id. The Agent stores this as the contact.
+	SubscriberID *ManychatWebhookPayloadSubscriberID `json:"subscriber_id,omitempty" url:"-"`
+	// The contact's latest message. Empty text is ignored.
+	LastInputText *string `json:"last_input_text,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (m *ManychatWebhookPayload) require(field *big.Int) {
+	if m.explicitFields == nil {
+		m.explicitFields = big.NewInt(0)
+	}
+	m.explicitFields.Or(m.explicitFields, field)
+}
+
+// SetManychatWebhookSecret sets the ManychatWebhookSecret field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *ManychatWebhookPayload) SetManychatWebhookSecret(manychatWebhookSecret *string) {
+	m.ManychatWebhookSecret = manychatWebhookSecret
+	m.require(manychatWebhookPayloadFieldManychatWebhookSecret)
+}
+
+// SetChannelID sets the ChannelID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *ManychatWebhookPayload) SetChannelID(channelID string) {
+	m.ChannelID = channelID
+	m.require(manychatWebhookPayloadFieldChannelID)
+}
+
+// SetSubscriberID sets the SubscriberID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *ManychatWebhookPayload) SetSubscriberID(subscriberID *ManychatWebhookPayloadSubscriberID) {
+	m.SubscriberID = subscriberID
+	m.require(manychatWebhookPayloadFieldSubscriberID)
+}
+
+// SetLastInputText sets the LastInputText field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *ManychatWebhookPayload) SetLastInputText(lastInputText *string) {
+	m.LastInputText = lastInputText
+	m.require(manychatWebhookPayloadFieldLastInputText)
+}
+
+func (m *ManychatWebhookPayload) UnmarshalJSON(data []byte) error {
+	type unmarshaler ManychatWebhookPayload
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*m = ManychatWebhookPayload(body)
+	return nil
+}
+
+func (m *ManychatWebhookPayload) MarshalJSON() ([]byte, error) {
+	type embed ManychatWebhookPayload
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*m),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }
 
 var (
@@ -1583,6 +1686,185 @@ func (g *GetLineChannelStatusResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", g)
+}
+
+var (
+	getManychatChannelStatusResponseFieldStatus  = big.NewInt(1 << 0)
+	getManychatChannelStatusResponseFieldChannel = big.NewInt(1 << 1)
+	getManychatChannelStatusResponseFieldActive  = big.NewInt(1 << 2)
+)
+
+type GetManychatChannelStatusResponse struct {
+	Status  *string `json:"status,omitempty" url:"status,omitempty"`
+	Channel *string `json:"channel,omitempty" url:"channel,omitempty"`
+	Active  *bool   `json:"active,omitempty" url:"active,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetManychatChannelStatusResponse) GetStatus() *string {
+	if g == nil {
+		return nil
+	}
+	return g.Status
+}
+
+func (g *GetManychatChannelStatusResponse) GetChannel() *string {
+	if g == nil {
+		return nil
+	}
+	return g.Channel
+}
+
+func (g *GetManychatChannelStatusResponse) GetActive() *bool {
+	if g == nil {
+		return nil
+	}
+	return g.Active
+}
+
+func (g *GetManychatChannelStatusResponse) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetManychatChannelStatusResponse) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetManychatChannelStatusResponse) SetStatus(status *string) {
+	g.Status = status
+	g.require(getManychatChannelStatusResponseFieldStatus)
+}
+
+// SetChannel sets the Channel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetManychatChannelStatusResponse) SetChannel(channel *string) {
+	g.Channel = channel
+	g.require(getManychatChannelStatusResponseFieldChannel)
+}
+
+// SetActive sets the Active field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetManychatChannelStatusResponse) SetActive(active *bool) {
+	g.Active = active
+	g.require(getManychatChannelStatusResponseFieldActive)
+}
+
+func (g *GetManychatChannelStatusResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetManychatChannelStatusResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetManychatChannelStatusResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetManychatChannelStatusResponse) MarshalJSON() ([]byte, error) {
+	type embed GetManychatChannelStatusResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetManychatChannelStatusResponse) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+// Manychat subscriber id. The Agent stores this as the contact.
+type ManychatWebhookPayloadSubscriberID struct {
+	Integer int
+	String  string
+
+	typ string
+}
+
+func (m *ManychatWebhookPayloadSubscriberID) GetInteger() int {
+	if m == nil {
+		return 0
+	}
+	return m.Integer
+}
+
+func (m *ManychatWebhookPayloadSubscriberID) GetString() string {
+	if m == nil {
+		return ""
+	}
+	return m.String
+}
+
+func (m *ManychatWebhookPayloadSubscriberID) UnmarshalJSON(data []byte) error {
+	var valueInteger int
+	if err := json.Unmarshal(data, &valueInteger); err == nil {
+		m.typ = "Integer"
+		m.Integer = valueInteger
+		return nil
+	}
+	var valueString string
+	if err := json.Unmarshal(data, &valueString); err == nil {
+		m.typ = "String"
+		m.String = valueString
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, m)
+}
+
+func (m ManychatWebhookPayloadSubscriberID) MarshalJSON() ([]byte, error) {
+	if m.typ == "Integer" || m.Integer != 0 {
+		return json.Marshal(m.Integer)
+	}
+	if m.typ == "String" || m.String != "" {
+		return json.Marshal(m.String)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", m)
+}
+
+type ManychatWebhookPayloadSubscriberIDVisitor interface {
+	VisitInteger(int) error
+	VisitString(string) error
+}
+
+func (m *ManychatWebhookPayloadSubscriberID) Accept(visitor ManychatWebhookPayloadSubscriberIDVisitor) error {
+	if m.typ == "Integer" || m.Integer != 0 {
+		return visitor.VisitInteger(m.Integer)
+	}
+	if m.typ == "String" || m.String != "" {
+		return visitor.VisitString(m.String)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", m)
 }
 
 type VerifyFacebookWebhookRequestHubMode string

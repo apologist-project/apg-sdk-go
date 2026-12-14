@@ -383,14 +383,15 @@ var (
 )
 
 type CorpusSearchRequestFilters struct {
-	Model             *string  `json:"model,omitempty" url:"model,omitempty"`
-	IDs               []int    `json:"ids,omitempty" url:"ids,omitempty"`
-	Types             []string `json:"types,omitempty" url:"types,omitempty"`
-	Languages         []string `json:"languages,omitempty" url:"languages,omitempty"`
-	CollectionIDs     []int    `json:"collection_ids,omitempty" url:"collection_ids,omitempty"`
-	ContributorIDs    []int    `json:"contributor_ids,omitempty" url:"contributor_ids,omitempty"`
-	CategoryIDs       []int    `json:"category_ids,omitempty" url:"category_ids,omitempty"`
-	ClassificationIDs []int    `json:"classification_ids,omitempty" url:"classification_ids,omitempty"`
+	Model *string  `json:"model,omitempty" url:"model,omitempty"`
+	IDs   []int    `json:"ids,omitempty" url:"ids,omitempty"`
+	Types []string `json:"types,omitempty" url:"types,omitempty"`
+	// Language codes or language ids. A numeric string is a code.
+	Languages         []*CorpusSearchRequestFiltersLanguagesItem `json:"languages,omitempty" url:"languages,omitempty"`
+	CollectionIDs     []int                                      `json:"collection_ids,omitempty" url:"collection_ids,omitempty"`
+	ContributorIDs    []int                                      `json:"contributor_ids,omitempty" url:"contributor_ids,omitempty"`
+	CategoryIDs       []int                                      `json:"category_ids,omitempty" url:"category_ids,omitempty"`
+	ClassificationIDs []int                                      `json:"classification_ids,omitempty" url:"classification_ids,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -420,7 +421,7 @@ func (c *CorpusSearchRequestFilters) GetTypes() []string {
 	return c.Types
 }
 
-func (c *CorpusSearchRequestFilters) GetLanguages() []string {
+func (c *CorpusSearchRequestFilters) GetLanguages() []*CorpusSearchRequestFiltersLanguagesItem {
 	if c == nil {
 		return nil
 	}
@@ -492,7 +493,7 @@ func (c *CorpusSearchRequestFilters) SetTypes(types []string) {
 
 // SetLanguages sets the Languages field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CorpusSearchRequestFilters) SetLanguages(languages []string) {
+func (c *CorpusSearchRequestFilters) SetLanguages(languages []*CorpusSearchRequestFiltersLanguagesItem) {
 	c.Languages = languages
 	c.require(corpusSearchRequestFiltersFieldLanguages)
 }
@@ -565,6 +566,68 @@ func (c *CorpusSearchRequestFilters) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", c)
+}
+
+type CorpusSearchRequestFiltersLanguagesItem struct {
+	String  string
+	Integer int
+
+	typ string
+}
+
+func (c *CorpusSearchRequestFiltersLanguagesItem) GetString() string {
+	if c == nil {
+		return ""
+	}
+	return c.String
+}
+
+func (c *CorpusSearchRequestFiltersLanguagesItem) GetInteger() int {
+	if c == nil {
+		return 0
+	}
+	return c.Integer
+}
+
+func (c *CorpusSearchRequestFiltersLanguagesItem) UnmarshalJSON(data []byte) error {
+	var valueString string
+	if err := json.Unmarshal(data, &valueString); err == nil {
+		c.typ = "String"
+		c.String = valueString
+		return nil
+	}
+	var valueInteger int
+	if err := json.Unmarshal(data, &valueInteger); err == nil {
+		c.typ = "Integer"
+		c.Integer = valueInteger
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, c)
+}
+
+func (c CorpusSearchRequestFiltersLanguagesItem) MarshalJSON() ([]byte, error) {
+	if c.typ == "String" || c.String != "" {
+		return json.Marshal(c.String)
+	}
+	if c.typ == "Integer" || c.Integer != 0 {
+		return json.Marshal(c.Integer)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", c)
+}
+
+type CorpusSearchRequestFiltersLanguagesItemVisitor interface {
+	VisitString(string) error
+	VisitInteger(int) error
+}
+
+func (c *CorpusSearchRequestFiltersLanguagesItem) Accept(visitor CorpusSearchRequestFiltersLanguagesItemVisitor) error {
+	if c.typ == "String" || c.String != "" {
+		return visitor.VisitString(c.String)
+	}
+	if c.typ == "Integer" || c.Integer != 0 {
+		return visitor.VisitInteger(c.Integer)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", c)
 }
 
 var (
