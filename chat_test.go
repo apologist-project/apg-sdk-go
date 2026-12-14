@@ -135,6 +135,14 @@ func TestSettersChatCompletionRequest(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetNumSources", func(t *testing.T) {
+		obj := &ChatCompletionRequest{}
+		var fernTestValueNumSources *int
+		obj.SetNumSources(fernTestValueNumSources)
+		assert.Equal(t, fernTestValueNumSources, obj.NumSources)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetMessages", func(t *testing.T) {
 		obj := &ChatCompletionRequest{}
 		var fernTestValueMessages []*ChatMessage
@@ -609,6 +617,37 @@ func TestSettersMarkExplicitChatCompletionRequest(t *testing.T) {
 
 		// Act
 		obj.SetMaxTokens(fernTestValueMaxTokens)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetNumSources_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ChatCompletionRequest{}
+		var fernTestValueNumSources *int
+
+		// Act
+		obj.SetNumSources(fernTestValueNumSources)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -4157,7 +4196,7 @@ func TestSettersChatCompletionRequestMetadata(t *testing.T) {
 
 	t.Run("SetLanguage", func(t *testing.T) {
 		obj := &ChatCompletionRequestMetadata{}
-		var fernTestValueLanguage *string
+		var fernTestValueLanguage *ChatCompletionRequestMetadataLanguage
 		obj.SetLanguage(fernTestValueLanguage)
 		assert.Equal(t, fernTestValueLanguage, obj.Language)
 		assert.NotNil(t, obj.explicitFields)
@@ -4216,6 +4255,14 @@ func TestSettersChatCompletionRequestMetadata(t *testing.T) {
 		var fernTestValueSharedPrompt *int
 		obj.SetSharedPrompt(fernTestValueSharedPrompt)
 		assert.Equal(t, fernTestValueSharedPrompt, obj.SharedPrompt)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetResponderID", func(t *testing.T) {
+		obj := &ChatCompletionRequestMetadata{}
+		var fernTestValueResponderID *int
+		obj.SetResponderID(fernTestValueResponderID)
+		assert.Equal(t, fernTestValueResponderID, obj.ResponderID)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -4308,7 +4355,7 @@ func TestGettersChatCompletionRequestMetadata(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ChatCompletionRequestMetadata{}
-		var expected *string
+		var expected *ChatCompletionRequestMetadataLanguage
 		obj.Language = expected
 
 		// Act & Assert
@@ -4568,6 +4615,39 @@ func TestGettersChatCompletionRequestMetadata(t *testing.T) {
 		_ = obj.GetSharedPrompt() // Should return zero value
 	})
 
+	t.Run("GetResponderID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ChatCompletionRequestMetadata{}
+		var expected *int
+		obj.ResponderID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetResponderID(), "getter should return the property value")
+	})
+
+	t.Run("GetResponderID_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ChatCompletionRequestMetadata{}
+		obj.ResponderID = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetResponderID(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetResponderID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ChatCompletionRequestMetadata
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetResponderID() // Should return zero value
+	})
+
 	t.Run("GetTranslation", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -4703,7 +4783,7 @@ func TestSettersMarkExplicitChatCompletionRequestMetadata(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ChatCompletionRequestMetadata{}
-		var fernTestValueLanguage *string
+		var fernTestValueLanguage *ChatCompletionRequestMetadataLanguage
 
 		// Act
 		obj.SetLanguage(fernTestValueLanguage)
@@ -4947,6 +5027,37 @@ func TestSettersMarkExplicitChatCompletionRequestMetadata(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetResponderID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ChatCompletionRequestMetadata{}
+		var fernTestValueResponderID *int
+
+		// Act
+		obj.SetResponderID(fernTestValueResponderID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetTranslation_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -5007,6 +5118,55 @@ func TestSettersMarkExplicitChatCompletionRequestMetadata(t *testing.T) {
 
 		// Note: This does not explicitly assert the presence of a specific JSON field
 		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
+func TestGettersChatCompletionRequestMetadataLanguage(t *testing.T) {
+	t.Run("GetString", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ChatCompletionRequestMetadataLanguage{}
+		var expected string
+		obj.String = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetString(), "getter should return the property value")
+	})
+
+	t.Run("GetString_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ChatCompletionRequestMetadataLanguage
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetString() // Should return zero value
+	})
+
+	t.Run("GetInteger", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ChatCompletionRequestMetadataLanguage{}
+		var expected int
+		obj.Integer = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetInteger(), "getter should return the property value")
+	})
+
+	t.Run("GetInteger_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ChatCompletionRequestMetadataLanguage
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetInteger() // Should return zero value
 	})
 
 }
@@ -6519,6 +6679,20 @@ func TestStringScrubCompletionResponse(t *testing.T) {
 }
 
 func TestEnumChatCompletionRequestReasoningEffort(t *testing.T) {
+	t.Run("NewFromString_none", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewChatCompletionRequestReasoningEffortFromString("none")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ChatCompletionRequestReasoningEffort("none"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_minimal", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewChatCompletionRequestReasoningEffortFromString("minimal")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ChatCompletionRequestReasoningEffort("minimal"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_low", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewChatCompletionRequestReasoningEffortFromString("low")
@@ -6540,13 +6714,27 @@ func TestEnumChatCompletionRequestReasoningEffort(t *testing.T) {
 		assert.Equal(t, ChatCompletionRequestReasoningEffort("high"), val, "enum value should match expected wire value")
 	})
 
+	t.Run("NewFromString_xhigh", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewChatCompletionRequestReasoningEffortFromString("xhigh")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ChatCompletionRequestReasoningEffort("xhigh"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_max", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewChatCompletionRequestReasoningEffortFromString("max")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ChatCompletionRequestReasoningEffort("max"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
 		_, err := NewChatCompletionRequestReasoningEffortFromString("invalid_value_that_does_not_exist")
 		assert.Error(t, err)
 	})
 
 	t.Run("Ptr", func(t *testing.T) {
-		val, err := NewChatCompletionRequestReasoningEffortFromString("low")
+		val, err := NewChatCompletionRequestReasoningEffortFromString("none")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)

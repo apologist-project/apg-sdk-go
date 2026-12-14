@@ -531,19 +531,31 @@ func (e *EvaluatorRequestContentOneItem) Accept(visitor EvaluatorRequestContentO
 type EvaluatorRequestReasoningEffort string
 
 const (
-	EvaluatorRequestReasoningEffortLow    EvaluatorRequestReasoningEffort = "low"
-	EvaluatorRequestReasoningEffortMedium EvaluatorRequestReasoningEffort = "medium"
-	EvaluatorRequestReasoningEffortHigh   EvaluatorRequestReasoningEffort = "high"
+	EvaluatorRequestReasoningEffortNone    EvaluatorRequestReasoningEffort = "none"
+	EvaluatorRequestReasoningEffortMinimal EvaluatorRequestReasoningEffort = "minimal"
+	EvaluatorRequestReasoningEffortLow     EvaluatorRequestReasoningEffort = "low"
+	EvaluatorRequestReasoningEffortMedium  EvaluatorRequestReasoningEffort = "medium"
+	EvaluatorRequestReasoningEffortHigh    EvaluatorRequestReasoningEffort = "high"
+	EvaluatorRequestReasoningEffortXhigh   EvaluatorRequestReasoningEffort = "xhigh"
+	EvaluatorRequestReasoningEffortMax     EvaluatorRequestReasoningEffort = "max"
 )
 
 func NewEvaluatorRequestReasoningEffortFromString(s string) (EvaluatorRequestReasoningEffort, error) {
 	switch s {
+	case "none":
+		return EvaluatorRequestReasoningEffortNone, nil
+	case "minimal":
+		return EvaluatorRequestReasoningEffortMinimal, nil
 	case "low":
 		return EvaluatorRequestReasoningEffortLow, nil
 	case "medium":
 		return EvaluatorRequestReasoningEffortMedium, nil
 	case "high":
 		return EvaluatorRequestReasoningEffortHigh, nil
+	case "xhigh":
+		return EvaluatorRequestReasoningEffortXhigh, nil
+	case "max":
+		return EvaluatorRequestReasoningEffortMax, nil
 	}
 	var t EvaluatorRequestReasoningEffort
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

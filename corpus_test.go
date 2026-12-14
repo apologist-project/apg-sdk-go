@@ -885,7 +885,7 @@ func TestSettersCorpusSearchRequestFilters(t *testing.T) {
 
 	t.Run("SetLanguages", func(t *testing.T) {
 		obj := &CorpusSearchRequestFilters{}
-		var fernTestValueLanguages []string
+		var fernTestValueLanguages []*CorpusSearchRequestFiltersLanguagesItem
 		obj.SetLanguages(fernTestValueLanguages)
 		assert.Equal(t, fernTestValueLanguages, obj.Languages)
 		assert.NotNil(t, obj.explicitFields)
@@ -1029,7 +1029,7 @@ func TestGettersCorpusSearchRequestFilters(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CorpusSearchRequestFilters{}
-		var expected []string
+		var expected []*CorpusSearchRequestFiltersLanguagesItem
 		obj.Languages = expected
 
 		// Act & Assert
@@ -1290,7 +1290,7 @@ func TestSettersMarkExplicitCorpusSearchRequestFilters(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CorpusSearchRequestFilters{}
-		var fernTestValueLanguages []string
+		var fernTestValueLanguages []*CorpusSearchRequestFiltersLanguagesItem
 
 		// Act
 		obj.SetLanguages(fernTestValueLanguages)
@@ -1439,6 +1439,55 @@ func TestSettersMarkExplicitCorpusSearchRequestFilters(t *testing.T) {
 
 		// Note: This does not explicitly assert the presence of a specific JSON field
 		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
+func TestGettersCorpusSearchRequestFiltersLanguagesItem(t *testing.T) {
+	t.Run("GetString", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CorpusSearchRequestFiltersLanguagesItem{}
+		var expected string
+		obj.String = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetString(), "getter should return the property value")
+	})
+
+	t.Run("GetString_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CorpusSearchRequestFiltersLanguagesItem
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetString() // Should return zero value
+	})
+
+	t.Run("GetInteger", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CorpusSearchRequestFiltersLanguagesItem{}
+		var expected int
+		obj.Integer = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetInteger(), "getter should return the property value")
+	})
+
+	t.Run("GetInteger_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *CorpusSearchRequestFiltersLanguagesItem
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetInteger() // Should return zero value
 	})
 
 }

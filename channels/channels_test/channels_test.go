@@ -190,6 +190,65 @@ func TestChannelsReceiveChatwootWebhookWithWireMock(
 	VerifyRequestCount(t, "TestChannelsReceiveChatwootWebhookWithWireMock", "POST", "/channels/91/chatwoot", nil, 1)
 }
 
+func TestChannelsGetManychatChannelStatusWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewApologistAgentClient(
+		option.WithBaseURL(WireMockBaseURL),
+	)
+	request := &apgsdkgo.GetManychatChannelStatusRequest{
+		ID: "id",
+	}
+	_, invocationErr := client.Channels.GetManychatChannelStatus(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestChannelsGetManychatChannelStatusWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestChannelsGetManychatChannelStatusWithWireMock", "GET", "/channels/id/manychat", nil, 1)
+}
+
+func TestChannelsReceiveManychatWebhookWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewApologistAgentClient(
+		option.WithBaseURL(WireMockBaseURL),
+	)
+	request := &apgsdkgo.ManychatWebhookPayload{
+		ChannelID: "91",
+		ManychatWebhookSecret: apgsdkgo.String(
+			"manychat-webhook-secret",
+		),
+		SubscriberID: &apgsdkgo.ManychatWebhookPayloadSubscriberID{
+			Integer: 123456789,
+		},
+		LastInputText: apgsdkgo.String(
+			"Hello from Manychat",
+		),
+	}
+	invocationErr := client.Channels.ReceiveManychatWebhook(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestChannelsReceiveManychatWebhookWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestChannelsReceiveManychatWebhookWithWireMock", "POST", "/channels/91/manychat", nil, 1)
+}
+
 func TestChannelsGetDiscordChannelStatusWithWireMock(
 	t *testing.T,
 ) {

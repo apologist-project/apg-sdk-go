@@ -474,19 +474,31 @@ func (b *BenchmarkRunRequestContentOneItem) Accept(visitor BenchmarkRunRequestCo
 type BenchmarkRunRequestReasoningEffort string
 
 const (
-	BenchmarkRunRequestReasoningEffortLow    BenchmarkRunRequestReasoningEffort = "low"
-	BenchmarkRunRequestReasoningEffortMedium BenchmarkRunRequestReasoningEffort = "medium"
-	BenchmarkRunRequestReasoningEffortHigh   BenchmarkRunRequestReasoningEffort = "high"
+	BenchmarkRunRequestReasoningEffortNone    BenchmarkRunRequestReasoningEffort = "none"
+	BenchmarkRunRequestReasoningEffortMinimal BenchmarkRunRequestReasoningEffort = "minimal"
+	BenchmarkRunRequestReasoningEffortLow     BenchmarkRunRequestReasoningEffort = "low"
+	BenchmarkRunRequestReasoningEffortMedium  BenchmarkRunRequestReasoningEffort = "medium"
+	BenchmarkRunRequestReasoningEffortHigh    BenchmarkRunRequestReasoningEffort = "high"
+	BenchmarkRunRequestReasoningEffortXhigh   BenchmarkRunRequestReasoningEffort = "xhigh"
+	BenchmarkRunRequestReasoningEffortMax     BenchmarkRunRequestReasoningEffort = "max"
 )
 
 func NewBenchmarkRunRequestReasoningEffortFromString(s string) (BenchmarkRunRequestReasoningEffort, error) {
 	switch s {
+	case "none":
+		return BenchmarkRunRequestReasoningEffortNone, nil
+	case "minimal":
+		return BenchmarkRunRequestReasoningEffortMinimal, nil
 	case "low":
 		return BenchmarkRunRequestReasoningEffortLow, nil
 	case "medium":
 		return BenchmarkRunRequestReasoningEffortMedium, nil
 	case "high":
 		return BenchmarkRunRequestReasoningEffortHigh, nil
+	case "xhigh":
+		return BenchmarkRunRequestReasoningEffortXhigh, nil
+	case "max":
+		return BenchmarkRunRequestReasoningEffortMax, nil
 	}
 	var t BenchmarkRunRequestReasoningEffort
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

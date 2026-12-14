@@ -1269,6 +1269,68 @@
       }
     },
     {
+      "id": "6c416f60-dc89-4b25-8e76-d2ff168b11f4",
+      "name": "Manychat Channel Status - default",
+      "request": {
+        "urlPathTemplate": "/channels/{id}/manychat",
+        "method": "GET",
+        "pathParameters": {
+          "id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"status\": \"status\",\n  \"channel\": \"channel\",\n  \"active\": true\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "6c416f60-dc89-4b25-8e76-d2ff168b11f4",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "0f7b35a9-b091-4f43-be8e-af1b57d9d9af",
+      "name": "Manychat External Request Webhook - Contact Message",
+      "request": {
+        "urlPathTemplate": "/channels/{channelId}/manychat",
+        "method": "POST",
+        "pathParameters": {
+          "channelId": {
+            "equalTo": "91"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "\"\"",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "0f7b35a9-b091-4f43-be8e-af1b57d9d9af",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
       "id": "eb2c062c-2b6b-4f40-8363-245debb59684",
       "name": "Discord Channel Status - default",
       "request": {
@@ -1658,6 +1720,6 @@
     }
   ],
   "meta": {
-    "total": 48
+    "total": 50
   }
 }
